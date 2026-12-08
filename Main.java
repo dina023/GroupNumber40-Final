@@ -1,66 +1,45 @@
+// OWNER: Beksultan Sauytbek | ID: 220103118 | PATTERN: Facade
 public class Main {
-
     public static void main(String[] args) {
-        System.out.println("================================");
-        System.out.println("CLINICAL INTAKE - MEMBER 1");
-        System.out.println("================================");
+        ClinicalIntakeFacade intake = new ClinicalIntakeFacade();
+        intake.registerFeed("HL7", new HL7Reader());
+        intake.registerFeed("CSV", new CSVReader());
+        intake.assignWardProtocol("ER", new News2EarlyWarningProtocol());
+        intake.assignWardProtocol("ICU", new SepsisQsofaProtocol());
 
-        // Scenario 1: Read a valid HL7 message.
-        System.out.println("\nSCENARIO 1: HL7 INPUT");
+        String adultHl7 = String.join("\n",
+                "PID|1||P-1001",
+                "OBX|1|NM|HR||105",
+                "OBX|2|NM|SYSBP||105",
+                "OBX|3|NM|RR||21",
+                "OBX|4|NM|LAC||1.4",
+                "OBX|5|ST|ISO||NO",
+                "OBX|6|NM|AGE||54");
+        String septicCsv = "P-2002,131,84,29,4.6,YES,67";
+        String childHl7 = String.join("\n",
+                "PID|1||P-3003",
+                "OBX|1|NM|HR||125",
+                "OBX|2|NM|SYSBP||95",
+                "OBX|3|NM|RR||28",
+                "OBX|4|NM|LAC||1.9",
+                "OBX|5|ST|ISO||YES",
+                "OBX|6|NM|AGE||4");
+        String brokenHl7 = "PID|1||P-4004\nOBX|1|NM|HR";
 
-        String hl7Message =
-                "PID|1||P-101\n" +
-                "OBX|1|NM|HR||118\n" +
-                "OBX|2|NM|SYSBP||90\n" +
-                "OBX|3|NM|RR||24\n" +
-                "OBX|4|NM|LAC||3.5\n" +
-                "OBX|5|ST|ISO||YES";
+        System.out.println("=== SCENARIO 1: HL7, NEWS2, attending physician ===");
+        System.out.println(intake.intakeForPhysician("HL7", "ER", adultHl7));
 
-        RecordTaker<String> hl7Reader = new HL7Reader();
+        System.out.println("=== SCENARIO 2: CSV, qSOFA, external researcher ===");
+        System.out.println(intake.intakeForResearcher("CSV", "ICU", septicCsv));
 
-        try {
-            PatientRecords hl7Patient = hl7Reader.readRecord(hl7Message);
-            System.out.println("HL7 successfully processed:");
-            System.out.println(hl7Patient);
-        } catch (IllegalArgumentException error) {
-            System.out.println("HL7 ERROR: " + error.getMessage());
-        }
+        System.out.println("=== SCENARIO 3: ER switched to pediatric protocol at runtime ===");
+        System.out.println("Before switch:");
+        System.out.println(intake.intakeForPhysician("HL7", "ER", childHl7));
+        intake.assignWardProtocol("ER", new PediatricAdjustedTriageProtocol());
+        System.out.println("After switch:");
+        System.out.println(intake.intakeForPhysician("HL7", "ER", childHl7));
 
-        // Scenario 2: Read a valid CSV record.
-        System.out.println("\nSCENARIO 2: CSV INPUT");
-
-        String csvLine = "P-202,105,110,20,2.1,NO";
-        RecordTaker<String> csvReader = new CSVReader();
-
-        try {
-            PatientRecords csvPatient = csvReader.readRecord(csvLine);
-            System.out.println("CSV successfully processed:");
-            System.out.println(csvPatient);
-        } catch (IllegalArgumentException error) {
-            System.out.println("CSV ERROR: " + error.getMessage());
-        }
-
-        // Scenario 3: Reject a malformed HL7 observation segment.
-        System.out.println("\nSCENARIO 3: MALFORMED HL7");
-
-        String malformedMessage =
-                "PID|1||P-303\n" +
-                "OBX|1|NM|HR\n" +
-                "OBX|2|NM|SYSBP||90\n" +
-                "OBX|3|NM|RR||24\n" +
-                "OBX|4|NM|LAC||3.5\n" +
-                "OBX|5|ST|ISO||YES";
-
-        try {
-            hl7Reader.readRecord(malformedMessage);
-            System.out.println("Unexpected success");
-        } catch (IllegalArgumentException error) {
-            System.out.println("Malformed HL7 correctly rejected: "
-                    + error.getMessage());
-        }
-
-        System.out.println("\n================================");
-        System.out.println("TESTING COMPLETED");
-        System.out.println("================================");
+        System.out.println("=== SCENARIO 4: malformed HL7 segment ===");
+        System.out.println(intake.intakeForPhysician("HL7", "ER", brokenHl7));
     }
 }

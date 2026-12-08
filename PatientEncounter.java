@@ -1,4 +1,5 @@
-public class PatientRecords {
+// OWNER: MEMBER1_FULL_NAME | ID: 230103256 | PATTERN: Adapter
+public class PatientEncounter {
 
     private final String patientId;
     private final int heartRate;
@@ -6,13 +7,15 @@ public class PatientRecords {
     private final int respiratoryRate;
     private final double lactateLevel;
     private final boolean isolationFlag;
+    private final int ageYears;
 
-    public PatientRecords(String patientId,
+    public PatientEncounter(String patientId,
                           int heartRate,
                           int systolicBP,
                           int respiratoryRate,
                           double lactateLevel,
-                          boolean isolationFlag) {
+                          boolean isolationFlag,
+                          int ageYears) {
 
         if (patientId == null || patientId.trim().isEmpty()) {
             throw new IllegalArgumentException("Patient ID is missing");
@@ -24,12 +27,17 @@ public class PatientRecords {
             throw new IllegalArgumentException("Invalid patient measurements");
         }
 
+        if (ageYears < 0 || ageYears > 130) {
+            throw new IllegalArgumentException("Invalid patient age");
+        }
+
         this.patientId = patientId.trim();
         this.heartRate = heartRate;
         this.systolicBP = systolicBP;
         this.respiratoryRate = respiratoryRate;
         this.lactateLevel = lactateLevel;
         this.isolationFlag = isolationFlag;
+        this.ageYears = ageYears;
     }
 
     public String getPatientId() {
@@ -40,7 +48,7 @@ public class PatientRecords {
         return heartRate;
     }
 
-    public int getSystolicBP() {
+    public int getSystolicBp() {
         return systolicBP;
     }
 
@@ -56,15 +64,20 @@ public class PatientRecords {
         return isolationFlag;
     }
 
+    public int getAgeYears() {
+        return ageYears;
+    }
+
     @Override
     public String toString() {
-        return "PatientRecords {" +
+        return "PatientEncounter {" +
                 "patientId='" + patientId + '\'' +
                 ", heartRate=" + heartRate +
                 ", systolicBP=" + systolicBP +
                 ", respiratoryRate=" + respiratoryRate +
                 ", lactateLevel=" + lactateLevel +
                 ", isolationFlag=" + isolationFlag +
+                ", ageYears=" + ageYears +
                 '}';
     }
 }

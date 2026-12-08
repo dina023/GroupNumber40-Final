@@ -1,7 +1,8 @@
-public class HL7Reader implements RecordTaker<String> {
+// OWNER: MEMBER1_FULL_NAME | ID: 230103256 | PATTERN: Adapter
+public class HL7Reader implements ClinicalRecordReader<String> {
 
     @Override
-    public PatientRecords readRecord(String source) {
+    public PatientEncounter readRecord(String source) {
         if (source == null || source.trim().isEmpty()) {
             throw new IllegalArgumentException("HL7 message is empty");
         }
@@ -12,12 +13,14 @@ public class HL7Reader implements RecordTaker<String> {
         int respiratoryRate = 0;
         double lactateLevel = -1.0;
         boolean isolationFlag = false;
+        int ageYears = 0;
 
         boolean hasHeartRate = false;
         boolean hasSystolicBP = false;
         boolean hasRespiratoryRate = false;
         boolean hasLactate = false;
         boolean hasIsolation = false;
+        boolean hasAge = false;
 
         String[] segments = source.replace('\r', '\n').split("\n");
 
@@ -73,6 +76,10 @@ public class HL7Reader implements RecordTaker<String> {
                             isolationFlag = parseIsolation(value);
                             hasIsolation = true;
                             break;
+                        case "AGE":
+                            ageYears = Integer.parseInt(value);
+                            hasAge = true;
+                            break;
                         default:
                             // Other observation types are not used by this project.
                             break;
@@ -89,12 +96,12 @@ public class HL7Reader implements RecordTaker<String> {
         }
 
         if (!hasHeartRate || !hasSystolicBP || !hasRespiratoryRate
-                || !hasLactate || !hasIsolation) {
+                || !hasLactate || !hasIsolation || !hasAge) {
             throw new IllegalArgumentException("Incomplete patient observations");
         }
 
-        return new PatientRecords(patientId, heartRate, systolicBP,
-                respiratoryRate, lactateLevel, isolationFlag);
+        return new PatientEncounter(patientId, heartRate, systolicBP,
+                respiratoryRate, lactateLevel, isolationFlag, ageYears);
     }
 
     private boolean parseIsolation(String value) {

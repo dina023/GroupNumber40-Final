@@ -1,15 +1,16 @@
-public class CSVReader implements RecordTaker<String> {
+// OWNER: MEMBER1_FULL_NAME | ID: 230103256 | PATTERN: Adapter
+public class CSVReader implements ClinicalRecordReader<String> {
 
 
     @Override
-    public PatientRecords readRecord(String source) {
+    public PatientEncounter readRecord(String source) {
         if (source == null || source.trim().isEmpty()) {
             throw new IllegalArgumentException("CSV record is empty");
         }
 
         String[] fields = source.split(",", -1);
-        if (fields.length != 6) {
-            throw new IllegalArgumentException("CSV must contain exactly 6 fields");
+        if (fields.length != 7) {
+            throw new IllegalArgumentException("CSV must contain exactly 7 fields");
         }
 
         try {
@@ -19,9 +20,10 @@ public class CSVReader implements RecordTaker<String> {
             int respiratoryRate = Integer.parseInt(fields[3].trim());
             double lactateLevel = Double.parseDouble(fields[4].trim());
             boolean isolationFlag = parseIsolation(fields[5].trim());
+            int ageYears = Integer.parseInt(fields[6].trim());
 
-            return new PatientRecords(patientId, heartRate, systolicBP,
-                    respiratoryRate, lactateLevel, isolationFlag);
+            return new PatientEncounter(patientId, heartRate, systolicBP,
+                    respiratoryRate, lactateLevel, isolationFlag, ageYears);
 
         } catch (NumberFormatException error) {
             throw new IllegalArgumentException("Invalid numeric value in CSV record");

@@ -1,0 +1,6 @@
+=== PART B: ARCHITECTURE SUMMARY (MAX 250 WORDS) ===
+Our system takes a patient record and turns it into a triage report. First, HL7Reader or CSVReader reads the raw text and creates a PatientEncounter. Both readers follow the ClinicalRecordReader interface, so the next steps do not care where the data came from. Then the protocol of the ward (NEWS2, qSOFA or pediatric) calculates a TriageAssessment. We can change the protocol of a ward while the program is running. After that, report layers add an ICU pager note and an isolation warning when the patient needs them. For researchers, one more layer hides the patient ID.
+
+ClinicalIntakeFacade connects these steps and gives one method for physicians and one for researchers. It uses the reader and protocol interfaces, so it does not depend on their concrete classes.
+
+For a new input format or scoring rule, we write a new class and register it in Main. The facade, the old readers and the old protocols do not change. For a new report layer, we write one class and add it to the chain in the facade constructor. The old layers stay the same.
