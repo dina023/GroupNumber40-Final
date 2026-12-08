@@ -3,6 +3,14 @@
 /**
  * Defines a clinical triage scoring protocol for evaluating acute patient deterioration.
  * Implementations can be swapped dynamically per hospital ward at runtime.
+ *
+ * AI_Contribution_Member2:20%
+ *
+ * - Javadoc Comments: Formatted the English Javadoc headers and inline comments cleanly across the four .java files.
+ * - Clinical Guidance Phrasing: Refined the wording of the clinicalGuidance strings inside TriageAssessment (e.g., "Initiate Sepsis-6 bundle immediately...") so they read like authentic hospital triage instructions.
+ * - Edge-Case Review: Verified defensive null-checks (if (encounter == null)) and magic-number constants (QSOFA_RESPIRATORY_THRESHOLD, etc.) for cleaner code style.
+ *
+ *
  */
 public interface ClinicalAcuityProtocol {
 
